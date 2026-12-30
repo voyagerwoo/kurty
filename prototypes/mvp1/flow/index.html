@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>커티 · 내 이야기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 22px 70px;max-width:684px;font:16px/1.55 system-ui,sans-serif;letter-spacing:-.035em;color:#191919;word-break:keep-all;overflow-wrap:anywhere}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{position:sticky;top:0;background:white;z-index:2;height:72px;border-bottom:1px solid #eee}
+header>a{font:bold 25px Georgia;letter-spacing:-1px}
+a{color:inherit;text-decoration:none}
+nav a{color:#737373;font-size:15px;padding:12px 0}
+nav [aria-current]{font-weight:700;color:#111}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.28;letter-spacing:-.055em;margin:0 0 16px}
+h2{font-size:19px;margin:32px 0 12px}
+main{padding-top:34px}
+p{margin:8px 0 20px;color:#595959}
+small,.back{font-size:14px;color:#666}
+.back{display:inline-block;margin:0 0 26px}
+.box{background:#f5f5f5;border-radius:14px;padding:24px;margin:16px 0}
+.box h2{font-size:23px;margin:10px 0;line-height:1.35}
+button,input,select,summary,.action{font:inherit;letter-spacing:inherit;color:inherit}
+button,summary{cursor:pointer}
+button,.action{border:0;background:#191919;color:white;font-weight:600;border-radius:9px;padding:13px 18px;display:block;text-align:center;width:100%}
+.box .action{display:inline-block;width:auto;font-size:15px;padding:11px 18px}
+.secondary{background:#f3f3f3;color:#222;margin-top:10px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #e5e5e5;gap:15px}
+.item:after{content:'›';font-size:23px;color:#777}
+.item strong,.item small{display:block}
+.item strong{font-size:18px;margin:4px 0}
+.item:hover strong,nav a:hover,.back:hover{text-decoration:underline}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,select{width:100%;background:white;border:1px solid #ccc;border-radius:8px;padding:13px}
+summary{padding:16px 0;font-size:15px}
+details{margin:5px 0 12px}
+details[open]{padding-bottom:16px}
+.note{text-align:center;font-size:13px;color:#666;margin:14px 0}
+article{font-size:18px;line-height:1.9;margin:30px 0}
+article p{color:inherit;margin-bottom:1.3em}
+hr{margin:28px 0;border:0;border-top:1px solid #ddd}
+[role=alert]{font-size:14px;font-weight:600;text-align:center}
+#warning:empty{display:none}
+@media(max-width:420px){.box{padding:19px}nav{gap:13px}header{height:62px}main{padding-top:26px}}
+fieldset{margin:22px 0 0;padding:0;border:0;min-width:0}
+legend{font-weight:650;padding:0}
+fieldset label{font-weight:400;margin:0;padding:11px 0;cursor:pointer}
+input[type=radio]{width:auto;accent-color:#171717}
+#guest+fieldset+.box p{margin:10px 0 0}
+.invitation{display:block;text-align:center;padding:14px 0;color:#515151;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+</style>
+<header><a href="#home">Kurty</a><nav><a href="#home">홈</a><a href="#explore">탐색</a><a href="#library">내 서재</a></nav></header>
+<p id="warning" role="alert"></p>
+<main></main>
+<script>// 샘플의 인물별 호칭과 조사, 관계에 따른 사건을 한 곳에서 구성한다.
+function story({name, type, crew}) {
+  const roles = ['항해사','갑판장','요리사']
+  const cast = ['여울','마루','단비'].map((fallback,i) => ({
+    name: crew[i]?.name || fallback,
+    relation: crew[i]?.relation || ['소꿉친구','라이벌','생명의 은인'][i],
+    type: crew[i]?.type || ''
+  }))
+  const [a,b,c] = cast.map((person,i) => roles[i]+' '+person.name)
+  const j = (word, pair) => {
+    const code = word.charCodeAt(word.length-1)-44032
+    const final = code>=0 && code<11172 ? code%28 : /[013678]$/.test(word)
+    return word + pair[final ? 0 : 1]
+  }
+  const who = word => j(word,'이가')
+  const topic = word => j(word,'은는')
+  const obj = word => j(word,'을를')
+  const background = p => ({
+    소꿉친구:'나와 같은 골목에서 자란',
+    라이벌:'나와 사사건건 일등을 다투는',
+    '생명의 은인':'한때 내 목숨을 구해 준',
+    '옛 원수':'한때 내 배를 침몰시킨'
+  })[p.relation]
+  const voice = p => p.type.startsWith('E') ? '갑판이 울리도록 외쳤다' : p.type ? '내 귀에만 들리게 속삭였다' : '말했다'
+  const [rescue, reply, reveal] = ({
+    소꿉친구:[
+      '어릴 적 부두 밑에서 숨바꼭질을 할 때 쓰던 신호였다. 두 번이면, 내가 밑에서 받을게. 나는 발밑을 확인할 생각도 하지 않았다.',
+      '내가 등불을 받아 두 번 답했다. 어릴 때부터 박치였던 나는 늘 마지막 박자를 놓쳤다. 그 버릇까지 따라 해야 진짜 우리끼리의 신호였다.',
+      '적선이 두 번 답했다.\n\n마지막 한 박자가, 꼭 나만큼 늦었다.'],
+    라이벌:[
+      '우리 둘은 절벽에서 뛰어내릴 때마다 먼저 겁먹는 쪽이 저녁을 샀다. 두 번은 내기를 걸겠다는 뜻이었다. 저 인간이 내 밥을 얻어먹자고 나를 죽이기야 하겠나.',
+      '나는 세 번 짧게 불을 가렸다. 오늘 저녁도 네가 사라는 뜻이다. 서로 한 번도 입 밖에 내지 않은 우리만의 내기였다.',
+      '적선이 세 번 짧게 대답했다.\n\n오늘 저녁도 네가 사. 우리 내기에 세 번째 사람이 있었다.'],
+    '생명의 은인':[
+      '세 해 전 물에 빠져 정신을 잃어 갈 때도 저 불빛이 나를 찾아왔다. 그날 나를 업고 갯벌을 십 리나 걸었던 사람이다. 두 번 살려 달라는 게 염치없어 망설였을 뿐이다.',
+      '나는 손목의 붉은 매듭을 풀어 등불에 걸었다. 첫 목숨을 건진 날 우리가 나눠 가진 매듭이었다. 붉게 비친 불빛은 살아 있다는 답이었다.',
+      '적선의 등불이 붉어졌다.\n\n망원경 안에서 붉은 실 매듭이 흔들렸다. 세상에 딱 두 개뿐인 그 매듭이.'],
+    '옛 원수':[
+      '내 첫 배를 가라앉히고도 여태 잘못을 인정하지 않는 인간이다. “서명부터 해!” 내가 악을 쓰자 물 위로 나무판이 떠왔다. 내 배를 침몰시킨 건 자기 과실이라는 자백과 서명. 나는 그걸 품에 넣었다.',
+      '나는 나무판을 뒤집었다. 뒷면에 글씨가 있었지만 위쪽이 부러져 읽을 수 없었다. 반쪽짜리 자백이라도 없는 것보단 나았다.',
+      '적선이 등불 아래로 나무판 하나를 내밀었다.\n\n내가 품에서 꺼낸 자백의 윗조각이었다. 부러진 자리가 이빨처럼 맞물렸다.']
+  })[cast[0].relation]
+  return [
+    ['세 척의 약속', `“${name} 선장, 배를 넘기실 겁니까?”
+
+징수원이 내 키를 움켜쥐었다. 놈이 낀 흰 장갑은 손가락 끝까지 말끔했다. 이 항구에서 밀가루 묻은 손을 본 게 언제였더라. 나는 엉뚱하게도 그 생각부터 했다.
+
+“내가 무슨 세금을 안 냈는데?”
+
+“봉쇄세죠. 왕께서 이 바다를 막아 주시는 비용입니다.”
+
+바다를 막아 주셔서 고향 사람들이 열흘째 굶고 있었다. 방파제 너머에는 밀을 잔뜩 실은 배가 세 척이나 둥둥 떠 있는데.
+
+나는 주머니를 탈탈 털었다. 푸른 녹이 슨 동전 한 닢이 갑판을 굴러 징수원의 구두에 부딪혔다.
+
+한쪽에는 왕관을 쓴 남자가, 다른 쪽에는 창살을 붙든 사람이 새겨져 있었다. 어릴 때 나는 그게 왕에게 붙잡힌 해적인 줄 알았다.
+
+“그걸로 며칠이나 벌겠어?”
+
+“돛 한 뼘은 남겨 드리죠.”
+
+${background(cast[1])} ${who(b)} 밧줄 감는 손을 멈췄다. 주위에 매인 배들에서도 하나둘 고개가 솟았다. 꼴좋다며 웃는 사람은 없었다. 내일은 자기들 차례니까.
+
+그때 부두 아래서 작은 손 하나가 불쑥 올라왔다. 손에 들린 건 바닥이 비칠 만큼 핥아 낸 나무 그릇이었다.
+
+“선장님. 오늘도 배 안 들어와요?”
+
+${background(cast[2])} ${who(c)} 빈 솥을 뒤집어 보였다. 그러곤 내 눈을 피했다.
+
+내가 이 배를 처음 훔친 날에는 꿈이 제법 컸다. 온 바다의 통행세를 걷는 황금 도장을 손에 넣고 해적왕이 되는 것. 그때도 첫 손님이 코흘이 꼬마일 줄은 몰랐다.
+
+“내가 저 세 척을 다 데려오면, 나한테 통행세 한 번 낼래?”
+
+아이는 그릇을 꼭 안더니 고개를 끄덕였다.
+
+“밀 한 됫박이면 돼.”
+
+징수원이 내 손목을 낚아챘다.
+
+“왕의 허락 없이 뱃길을 열면 해적으로 간주합니다.”
+
+${type.includes('T')?'계산이 간단해졌다. 어차피 빼앗길 배라면 한 번은 더 쓸 수 있다.':'그릇을 안은 아이가 까치발을 들었다. 나는 그 애 눈높이까지 몸을 숙였다.'}
+
+“잘됐네. 전부터 해 보고 싶었거든.”
+
+나는 놈의 손에서 키를 빼앗아 힘껏 돌렸다. 부두를 마지막으로 박차고 오른 ${who(a)} 내게 물었다.
+
+“선장, 어디로?”
+
+수평선에 나란히 떠 있는 하얀 돛 셋을 가리켰다.
+
+“곡물선 세 척, 내가 앞장서지.”`],
+    ['빈 바다로 뛰어들다', `첫 번째 곡물선 선장은 내 제안을 듣자마자 웃었다.
+
+“저 부표에서 여기까지 헤엄쳐 돌아오면 믿어 주지.”
+
+“왜 하필 저기요?”
+
+“어제도 길을 안다는 놈이 있었어. 저기까지는 갔지.”
+
+그가 바다에 침을 뱉었다. 침이 물에 닿기도 전에 묵직한 쇳소리가 들렸다. 물속에서 검은 사슬 하나가 솟아올라 파도를 두 동강 냈다.
+
+왕의 봉쇄선은 배가 아니었다. 바닥에 가라앉아 있다가 물때를 따라 올라오는 쇠그물이었다. 그물 끝에 매달린 놋쇠 부표만 멀쩡한 척 햇살을 튕기고 있었다.
+
+“그물이 내려가는 시간을 재야 해.”
+
+${who(a)} ${voice(cast[0])}. 나는 모래시계를 허리에 묶고 작은 보트에 올랐다.
+
+부표에 한 발을 디딘 순간까지는 모든 일이 순조로웠다. 다른 발을 떼기도 전에 보트가 내 밑에서 사라졌다는 것만 빼면.
+
+콰직.
+
+반 토막 난 노가 빙글빙글 돌며 떠내려갔다. 어느새 쇠그물이 내 배와 나 사이를 가르고 있었다.
+
+“${name} 선장!”
+
+누가 외쳤는지도 모른다. 부표가 기울었다. 발목으로 차오른 물이 눈 깜짝할 사이에 무릎을 덮었다.
+
+남은 모래는 세 줌. 나는 시계를 뒤집지 않으려고 팔을 번쩍 들었다. 지금 물에 뛰어들면 쇠그물 밑으로 빨려 들어간다.
+
+그때 저 멀리 우리 배에서 선등이 짧게 두 번 깜박였다.
+
+${rescue}
+
+나는 빈 바다를 향해 뛰었다.
+
+등이 무언가에 호되게 부딪혔다. 눈을 뜨자 검게 칠한 쪽배가 파도 골에서 떠오르고 있었다. 그 위에 내가 대자로 누워 있었다.
+
+“다음엔 좀 살살 받아 줘.”
+
+노를 붙든 ${topic(a)} 대꾸도 없이 내 젖은 손보다 먼저 등불부터 가렸다. 누가 우리를 보기라도 한 것처럼.
+
+${reply}
+
+마지막 모래알이 떨어진 순간 쇠그물이 바닷속으로 자취를 감췄다. 다시 올라오기까지 남은 시간은 모래시계 한 바퀴 반.
+
+“세 척이 지나갈 수 있어?”
+
+“지금 당장 출발하면.”
+
+우리가 첫 배에 닿자 선장은 말없이 내게 키를 내줬다. 뒤로 두 척이 더 붙었다.
+
+나는 그때 처음으로 배 세 척을 거느렸다. 그리고 한 척이 더 따라붙었다.
+
+검은 돛에 왕의 금빛 도장을 단 배였다.`],
+    ['어제 찍힌 붉은 점', `“저 배, 아까부터 우리랑 똑같이 움직여요.”
+
+${who(b)} ${voice(cast[1])}. 왼쪽으로 키를 꺾으면 왼쪽으로, 오른쪽이면 오른쪽으로. 물 위에 비친 우리 그림자보다도 충실했다.
+
+나는 마지막 곡물선에 손짓했다. 무거운 배 세 척이 간신히 그물 밖으로 빠져나왔다. 세 번째 배의 꽁무니를 쇠사슬이 핥고 지나갔다.
+
+해가 지고 있었다. 밤새 이 속도라면 새벽이 오기 전에 따라잡힌다.
+
+“등불을 전부 끄고 북쪽으로 튼다.”
+
+“북쪽은 이빨 암초예요.”
+
+“그러니까 따라오지 않겠지.”
+
+${topic(a)} 한참 나를 보더니 손가락으로 제 귓불을 문질렀다. 뭔가를 삼킬 때마다 나오는 버릇이었다.
+
+나는 곡물선들을 절벽 그늘에 숨겨 두고 우리 배만 바깥으로 빼냈다. 빈 밀 자루를 돛처럼 세워 작은 뗏목에 묶었다. 남쪽으로 떠내려가는 그 위에 선등 하나를 남겨 두었다.
+
+어둠 속에서 적선의 불빛이 천천히 갈라졌다. 절반은 뗏목을 따라 남쪽으로, 나머지 절반은 곧장 북쪽으로.
+
+“배가 두 척이었어?”
+
+“작은 쪽은 노를 저어요. 소리 좀 들어 봐요.”
+
+나는 귀를 기울였다. 노가 물을 찍을 때마다 달그락, 달그락. 쇠붙이 스치는 소리가 섞여 왔다.
+
+선실에 해도를 가지러 내려가자 ${who(b)} 탁자 아래서 구겨진 종이를 펴고 있었다.
+
+“이거 보셨어요?”
+
+항해사의 해도였다. 북쪽 암초 사이에 바늘구멍만 한 점 하나가 붉게 찍혀 있었다. 그 옆에는 반듯한 글씨로 적혀 있었다.
+
+교대선과 접선. 세 번째 종.
+
+나는 창밖을 보았다. 작은 배가 정확히 그 점을 향해 미끄러지고 있었다. 이 길을 택한 건 조금 전이었다. 그것도 내가.
+
+“언제 그린 거지?”
+
+갑판장이 해도 귀퉁이를 내밀었다. 밀랍에 찍힌 검인 날짜가 선명했다. 어제. 우리가 아직 부두에서 세금 낼 동전을 세고 있던 날이었다.
+
+갑판으로 올라가자 ${who(a)} 혼자 북쪽을 보고 있었다.
+
+멀리서 첫 번째 종이 울렸다.
+
+나는 해도를 접어 품에 감췄다. 두 번째 종이 울리기 전에 명령을 내렸다.
+
+“저 작은 배를 따라간다. 이번엔 우리가 그림자야.”`],
+    ['탑에 남은 사람', `암초 두 개가 맞물린 틈으로 작은 배가 사라졌다. 날카로운 바위 끝이 우리 돛을 한 줄 길게 찢었다.
+
+그 너머에 등대가 있었다. 꼭대기에는 불이 없었고, 바다를 향해 난 창문에는 쇠창살이 박혀 있었다.
+
+“저런 게 왜 해도에 없지?”
+
+아무도 대답하지 않았다. 나는 뱃전에 갈고리를 걸고 교대선으로 건너갔다. 배를 지키는 사람은 하나도 없었다.
+
+노 밑에는 발목에 채우는 쇠고리가 줄줄이 달려 있었다. 아까 들었던 소리였다. 뒷자리에는 식지 않은 찻잔 두 개와 가죽 장부가 놓여 있었다.
+
+세 번째 종이 울렸다.
+
+“차가 식기 전에 좀 가져다주지 않겠나?”
+
+머리 위에서 목소리가 내려왔다. 창살 사이로 마른 팔이 뻗어 있었다. 나는 좁은 돌계단을 올라가 그 손에 찻잔을 쥐여 주었다.
+
+노인은 차를 단숨에 비웠다. 소매가 흘러내리자 손목에 새겨진 문신이 보였다. 녹슨 동전 뒷면에서 보던 바로 그 창살이었다.
+
+“당신도 해적이었소?”
+
+“왕의 첫 항해사였지. 내가 그 멍청이를 왕으로 만들었어.”
+
+노인은 텅 빈 수평선을 턱으로 가리켰다.
+
+“온 바다의 길을 한 사람이 다 알면 황금 도장도 소용없거든. 그래서 왕은 길을 아는 사람을 여기 가둬. 딱 다음 왕이 나올 때까지.”
+
+나는 주머니 속 동전을 엄지로 문질렀다. 앞면과 뒷면. 한 사람이 왕이 되면 한 사람은 여기 남는다.
+
+“집에 가고 싶지 않소?”
+
+“가끔은. 이젠 집이 어디였는지 생각이 안 나서 문제지.”
+
+발밑에서 종이 넘기는 소리가 났다. 뒤따라온 ${who(a)} 장부를 펼쳐 들고 있었다. 다음 입탑자 명단 첫 줄에 적힌 이름이 낯익었다.
+
+${a}. 석방일 칸은 비어 있었다.
+
+“그래서 여기 오기로 했어? 나 몰래?”
+
+항해사는 한참 뒤에야 고개를 들었다.
+
+“선장은 아직도 왕이 되고 싶어?”
+
+차갑게 식은 잔을 손에서 손으로 옮겼다. 이 탑을 열 힘이 있는 자는 세상에 딱 한 명이었다.
+
+“응. 내가 왕이 되면 이 탑부터 열 거야. 그게 내 첫 명령이야.”
+
+노인이 빈 잔을 도로 내밀었다.
+
+“그럼 서둘러. 해 뜨면 저 항구부터 불태우라는 명령이 왔거든.”`],
+    ['첫 번째 통행세', `해가 수평선 위로 손톱만큼 올라왔을 때, 우리는 곡물선 세 척을 이끌고 항구 앞에 닿았다.
+
+왕의 배가 입구를 가로막고 있었다. 갑판에 늘어선 병사들 손에 횃불이 하나씩 들려 있었다. 바람이 항구 쪽으로 불었다.
+
+“${name} 선장! 밀을 버리고 가면 네 배는 살려 주마!”
+
+어제 내 키를 빼앗았던 징수원이었다. 흰 장갑이 멀리서도 잘 보였다.
+
+나는 항해사에게 키를 맡기고 돛대에 올랐다. 탑에서 노인이 마지막으로 가르쳐 준 것이 있었다. 물이 빠질 때 저 부두 밑에는 옛 항구로 통하던 길이 드러난다.
+
+“돛을 내려! 전부!”
+
+바람이 빠진 돛이 힘없이 무너졌다. 배가 제자리에서 한 번 크게 흔들리더니 뒤로 가기 시작했다. 징수원이 두 팔을 벌리고 웃었다.
+
+바로 그때 항구 안쪽에서 냄비 두드리는 소리가 났다. 하나, 둘, 셋. 부두를 따라 사람들이 줄지어 뛰었다. 밤새 ${who(c)} 쪽배로 먼저 건너가 깨워 둔 사람들이었다.
+
+그들의 손에 밧줄이 팽팽하게 당겨졌다.
+
+첫 배가 옆으로 미끄러졌다. 부두 아래로 돛대를 눕힌 두 번째 배가 따라들었다. 마지막 곡물선이 돌기둥 사이에서 잠시 멎었다.
+
+“한 번만 더!”
+
+나도 밧줄에 매달렸다. 손바닥이 타들어 갔다. 커다란 나무가 비명을 지르며 기둥을 스쳤다.
+
+세 번째 배가 들어왔다.
+
+항구가 터질 듯한 함성 속에서 나는 한동안 일어나지 못했다. 눈앞에 작은 나무 그릇 하나가 내밀어졌다.
+
+“선장님, 약속했잖아요.”
+
+그릇에는 밀이 수북했다. 내 첫 통행세였다.
+
+나는 손가락 사이로 밀알을 흘려 보았다. 황금 도장의 주인이 되기까지 항구가 아흔아홉 개 남았다. 그래도 오늘 밤만큼은 이 한 됫박으로 충분했다.
+
+누군가 술잔을 돌렸다. 첫 잔을 항해사에게 주고 싶었다. 약속을 지키겠다고, 아까보다 좀 더 멋있게 말할 생각이었다.
+
+${topic(a)} 배 뒤편에 혼자 서 있었다.
+
+손에는 등불이 들려 있었다.
+
+나는 술잔 두 개를 든 채 멈췄다. 항해사가 수평선의 검은 배를 향해 등불을 짧게 두 번 가렸다.
+
+${reveal}`]
+  ]
+}
+</script>
+<script>
+const main=document.querySelector('main'),key='kurty.flow.v1'
+const topics=[
+ ['해양 모험','내가 해적왕이 된다면?','오늘 안에 배를 빼앗긴다. 남은 방법은 단 하나, 바다를 막은 함대에 통행세를 받아내는 것.','선장','항해사','여울','세 척의 약속'],
+ ['무협','내가 문파의 마지막 제자라면?','사부가 남긴 마지막 편지. 받는 사람은 우리 문파를 멸한 남자다.','제자','동행인','담','사부의 마지막 밥값'],
+ ['좀비 생존','좀비가 터미널을 덮친다면?','마지막 구조선이 떠나기 10분 전, 분실물 센터에서 아이 여섯을 발견했다.','당직자','동료','솔','분실물 센터에 아이가 여섯']
+]
+let books=[],active=null,timer
+function warn(){document.querySelector('#warning').textContent='저장 공간을 쓸 수 없어 이 탭에서만 이어 읽을 수 있어요.'}
+try{books=JSON.parse(localStorage.getItem(key)||'[]')}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(books))}catch{warn()}}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const link=(url,title,cls='action')=>'<a class="'+cls+'" href="#'+url+'">'+title+'</a>'
+const info=i=>topics[i][0]+' · '+(i?'짧은 미리보기':'1~5화 무료')
+function topic(i){return link('topic/'+i,'<span><small>'+info(i)+'</small><strong>'+topics[i][1]+'</strong><small>'+topics[i][2]+'</small></span>','item')}
+function title(b){return escapeText(b.name)+' '+topics[b.i][3]+'의 이야기'}
+function meta(b){return (b.joined?'초대 참여 · ':'')+topics[b.i][0]+' · '+topics[b.i][4]+' '+escapeText(b.friend)+' ('+b.rel+') · '+(b.i?'미리보기':b.done?'5화 완독':b.ep+'화 읽는 중')}
+function item(b){return link('read/'+b.id,'<span><strong>'+title(b)+'</strong><small>'+meta(b)+'</small></span>','item')}
+function home(){
+ const last=books[0]
+ main.innerHTML=last?
+ '<h1>내 이야기</h1><section class="box"><small>최근에 읽은 이야기</small><h2>'+title(last)+'</h2><p>'+meta(last)+'</p>'+link('read/'+last.id,last.i||last.done?'다시 보기':'이어서 읽기 →')+'</section><h2>다른 이야기 시작하기</h2>'+[0,1,2].map(topic).join(''):
+ '<h1>어떤 이야기의<br>주인공이 되고 싶나요?</h1><section class="box"><small>'+info(0)+'</small><h2>'+topics[0][1]+'</h2><p>'+topics[0][2]+'</p>'+link('topic/0','내 이야기 시작하기 →')+'</section><h2>다른 상황도 상상해 보세요</h2>'+topic(1)+topic(2)
+ main.querySelector('h1').insertAdjacentHTML('afterend',link('receive','초대 코드 입력','back'))
+}
+function library(){
+ main.innerHTML='<h1>내 서재</h1>'+(books.length?'<p>이 브라우저에 저장된 이야기 '+books.length+'편</p>'+topics.map((t,i)=>{
+ const list=books.filter(b=>b.i===i)
+ return list.length?'<h2>'+t[1]+'</h2>'+list.map(item).join('')+link('topic/'+i,'＋ 같은 주제로 새 이야기','action secondary'):''
+ }).join(''):'<p>아직 만든 이야기가 없어요. 주제를 고르고 별명을 입력하면 여기에 저장돼요.</p>'+link('explore','주제 둘러보기'))
+}
+function setup(i){
+ const t=topics[i],previous=books.filter(b=>b.i===i)
+ main.innerHTML=link('home','‹ 홈','back')+'<div><small>'+info(i)+'</small></div><h1>'+t[1]+'</h1><p>'+t[2]+'</p>'+
+ `<form><label for="name">이야기 속 내 별명</label><input id="name" required maxlength="12" pattern=".*\\S.*" placeholder="예) 노을" autocomplete="off">
+ <details><summary>친구와 함께 등장하기 (선택)</summary>
+ <small>친구가 ${t[4]} 역할로 등장해요.</small>
+ <label for="friend">친구 별명</label><input id="friend" maxlength="12" placeholder="비우면 ${t[5]}">
+ <label for="rel">나와의 관계</label><select id="rel"><option>소꿉친구</option><option>라이벌</option><option>생명의 은인</option><option>옛 원수</option></select></details>
+ <button>${i?'내 이야기 미리보기':previous.length?'새 이야기 1화 읽기':'무료로 1화 읽기'}</button>
+ <p class="note">입력한 설정에 맞춘 샘플이 이 브라우저에 저장돼요.</p></form>`+
+ (previous.length?'<h2>이미 만든 이야기</h2>'+previous.map(item).join(''):'')
+ main.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const val=id=>document.getElementById(id).value.trim()
+ const b={i,id:Date.now(),name:val('name'),friend:val('friend')||t[5],rel:val('rel'),ep:1,y:0}
+ books.unshift(b);save()
+ main.innerHTML='<p role="status">이야기를 준비하고 있어요…</p>'
+ timer=setTimeout(()=>location.replace('#read/'+b.id),420)
+ }
+}
+function episode(b){
+ const {name,friend,rel,i,ep}=b
+ if(!i)return story({name,type:'',crew:[{name:friend,relation:rel,type:''}]})[ep-1]
+ const trust={'소꿉친구':'어릴 때부터 둘만 알던 신호였다. 나는 망설이지 않았다.','라이벌':'내가 먼저 겁을 먹으면 평생 놀릴 사람이다. 이를 악물었다.','생명의 은인':'한 번은 저 손 덕분에 살았다. 이번에도 믿기로 했다.','옛 원수':'지난번 저 말을 믿었다가 죽을 뻔했다. 나는 먼저 퇴로를 살폈다.'}[rel]
+ return [topics[i][6],i===1?
+ `“${name}, 그 편지를 열면 사부님이 두 번 죽어.”\n\n나의 ${rel} ${friend}. 산 아래 객점까지 나를 업고 내려온 그 손이 이번에는 칼자루를 쥐었다. 손가락 두 개가 봉서 쪽으로 까딱였다.\n\n${trust}\n\n편지를 등잔에 비췄다. 얇은 종이 안에 든 건 피란민 서른 명이 먹은 밥값을 적은 나무패 반쪽이었다.\n\n문이 열렸다. 사부의 목을 벤 호송대장이 맞은편에 앉더니 나머지 반쪽을 탁자에 내려놓았다.\n\n“밥값 받으러 왔습니다.”`:
+ `“${name}, 문 열어. 나야.”\n\n무전기에서 내 ${rel} ${friend} 목소리가 났다. 유리문에 낀 김 너머로 손가락 두 개가 움직였다.\n\n${trust}\n\n잠금쇠를 반쯤 돌리는데 책상 아래에서 작은 손이 내 소매를 잡았다. 아이가 여섯이었다. 입을 꼭 다문 채 모두 같은 번호표를 들고 있었다.\n\n“아까도 저 사람이 왔어요.”\n\n제일 작은 아이가 손가락을 두 개 폈다.\n\n“그때는 저쪽 문이었는데.”`]
+}
+const relations=['소꿉친구','라이벌','생명의 은인','옛 원수']
+const web=/^https?:$/.test(location.protocol)
+function invitation(code){
+ try{
+  const [version,i,r,encoded,...extra]=code.split(':')
+  const name=decodeURIComponent(encoded).trim()
+  if(extra.length||version!=='K1'||!/^[012]$/.test(i)||!/^[0-3]$/.test(r)||!encoded||!name||name.length>12||/[\x00-\x1f]/.test(name))return
+  return {i:+i,rel:relations[+r],name}
+ }catch{}
+}
+function receive(invalid=false){
+ main.innerHTML=link('home','‹ 홈','back')+'<h1>초대받은 이야기</h1><form><label for="code">친구가 보낸 초대 코드</label><input id="code" autocomplete="off" required placeholder="코드를 붙여 넣어 주세요"><p role="alert">'+(invalid?'초대를 열 수 없어요. 코드를 다시 확인해 주세요.':'')+'</p><button>초대 열기</button></form>'
+ main.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const code=document.getElementById('code').value.trim().split('#join/').pop()
+  if(!invitation(code)){main.querySelector('[role=alert]').textContent='올바른 초대 코드인지 확인해 주세요.';return}
+  location.hash='join/'+code
+ }
+}
+function invite(b){
+ const code=['K1',b.i,relations.indexOf(b.rel),encodeURIComponent(b.asFriend?b.friend:b.name)].join(':')
+ const url=location.href.split('#')[0]+'#join/'+code
+ const subject=web?'초대 링크':'초대 코드'
+ const t=topics[b.i]
+ main.innerHTML=link('read/'+b.id,'‹ 이야기로 돌아가기','back')+
+ `<h1>친구 초대하기</h1>
+ <section class="box"><small>${t[1]}</small><h2>${escapeText(b.asFriend?b.friend:b.name)} 님과 함께할래요?</h2>
+ <p>둘의 관계는 ${b.rel}. 친구가 직접 별명을 짓고 역할을 선택해요.</p></section>
+ <p>${subject}에 내 별명, 주제, 관계가 포함돼요. 기존 동료의 별명과 읽던 기록은 공유되지 않아요.</p>
+ <button id="copy">${subject} 복사</button><p id="status" role="status" class="note"></p>
+ <input aria-label="${subject}" id="manual" readonly hidden>
+ ${link('join/'+code,'친구 화면 미리보기','action secondary')}
+ <p class="note">${web?'링크를 받은 사람은 누구나 참여할 수 있어요.':'친구도 이 HTML 파일을 열고 홈에서 ‘초대 코드 입력’을 선택하면 돼요.'}</p>`
+ const manual=document.getElementById('manual')
+ manual.value=web?url:code
+ document.getElementById('copy').onclick=async()=>{
+  const status=document.getElementById('status')
+  try{await navigator.clipboard.writeText(manual.value);status.textContent=subject+'를 복사했어요. 친구에게 보내 주세요.'}
+  catch{manual.hidden=false;manual.select();status.textContent='아래 내용을 직접 복사해 주세요.'}
+ }
+ if(web&&navigator.share){
+  const share=document.createElement('button')
+  share.textContent='친구에게 보내기'
+  document.getElementById('copy').className='secondary'
+  document.getElementById('copy').before(share)
+  share.onclick=async()=>{try{await navigator.share({title:t[1],text:(b.asFriend?b.friend:b.name)+' 님과 함께 이야기 속에 등장해 보세요.',url})}catch(e){if(e.name!=='AbortError')document.getElementById('status').textContent='링크를 복사해서 공유해 주세요.'}}
+ }
+}
+function join(code){
+ const data=invitation(code)
+ if(!data)return receive(true)
+ const {i,rel,name}=data,t=topics[i],host=escapeText(name)
+ main.innerHTML=`<small>${info(i)} · 친구 초대</small><h1>${host} 님이 초대했어요</h1>
+ <p>${t[1]}</p><form><label for="guest">내 별명</label>
+ <input id="guest" maxlength="12" autocomplete="off" required pattern=".*\\S.*" placeholder="예) 민준">
+ <fieldset><legend>어떤 역할로 참여할까요?</legend>
+ <label><input type="radio" name="role" value="friend" checked> ${host} 님의 ${t[4]}로 등장하기</label>
+ <label><input type="radio" name="role" value="lead"> 내가 ${t[3]}이 되기</label></fieldset>
+ <section class="box"><small id="cast"></small><p id="line"></p></section>
+ <button>우리 이야기 읽기</button>
+ <p class="note">내 서재에 별도 작품으로 저장돼요.<br>${host} 님의 원본은 그대로 유지돼요.</p></form>`
+ const form=main.querySelector('form')
+ function preview(){
+  const guest=document.getElementById('guest').value.trim()||'나'
+  const lead=form.elements.role.value==='lead'
+  const b={i,ep:1,y:0,name:lead?guest:name,friend:lead?name:guest,rel,joined:true}
+  document.getElementById('cast').textContent=t[3]+' '+b.name+' · '+t[4]+' '+b.friend+' · '+rel
+  document.getElementById('line').textContent=episode(b)[1].split('\n')[0]
+  return b
+ }
+ preview()
+ form.oninput=preview
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const b=preview()
+  b.id=Date.now()
+  b.asFriend=form.elements.role.value==='friend'
+  books.unshift(b);save()
+  location.replace('#read/'+b.id)
+ }
+}
+
+function remember(){if(active){active.y=scrollY;save()}}
+function reader(b){
+ books=[b,...books.filter(x=>x!==b)]
+ const [heading,body]=episode(b)
+ main.innerHTML='<div class="line">'+link('library','‹ 내 서재','back')+link('invite/'+b.id,'친구 초대하기','back')+'</div><small>'+title(b)+' · '+(b.i?'미리보기':b.ep+'화 / 5화')+'</small><h1>'+heading+'</h1>'+(b.joined?'<p>내 역할 · '+topics[b.i][b.asFriend?4:3]+' '+escapeText(b.asFriend?b.friend:b.name)+'</p>':'')+'<article>'+body.split('\n\n').map(p=>'<p>'+escapeText(p)+'</p>').join('')+'</article><hr><section id="end"></section>'
+ const end=document.getElementById('end')
+ function ending(){
+ end.innerHTML=(b.i?'<p>미리보기는 여기까지예요.</p>':b.ep<5?'<button id="next">'+(b.ep+1)+'화 읽기 →</button>':'<h2>'+(b.requested?'6화 요청을 기록했어요.':'6화는 아직 준비 중이에요.')+'</h2><p>체험용 요청은 이 브라우저에만 저장돼요.</p>'+(b.requested?'':'<button id="request">6화 요청하기</button>'))+
+ (!b.i&&b.ep>1?'<button class="secondary" id="prev">이전 화</button>':'')+link('invite/'+b.id,'친구 초대하기','action secondary')+link('library','내 서재','invitation')
+ for(const [id,d] of [['next',1],['prev',-1]]){const button=document.getElementById(id);if(button)button.onclick=()=>{b.ep+=d;b.y=0;reader(b)}}
+ if(document.getElementById('request'))document.getElementById('request').onclick=()=>{b.requested=true;b.done=true;save();ending()}
+ }
+ ending();active=b;scrollTo(0,b.i?0:b.y);save()
+}
+function render(){
+ clearTimeout(timer);remember();active=null;scrollTo(0,0)
+ const [page,id]=location.hash.slice(1).split('/')
+ document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(page||'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+ if(page==='invite'&&books.some(b=>b.id===+id))invite(books.find(b=>b.id===+id))
+ else if(page==='join')join(location.hash.slice(6))
+ else if(page==='receive')receive()
+ else if(page==='library')library()
+ else if(page==='explore')main.innerHTML='<h1>주제 탐색</h1>'+[0,1,2].map(topic).join('')
+ else if(page==='topic'&&topics[+id])setup(+id)
+ else if(page==='read'&&books.some(b=>b.id===+id))reader(books.find(b=>b.id===+id))
+ else home()
+}
+history.scrollRestoration='manual'
+window.addEventListener('hashchange',render)
+window.addEventListener('pagehide',remember)
+window.addEventListener('scroll',()=>{if(active){if(!active.i&&active.ep===5&&innerHeight+scrollY>=document.documentElement.scrollHeight-5)active.done=true;remember()}},{passive:true})
+render()
+</script></html>

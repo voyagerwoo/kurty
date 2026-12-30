@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>커티 · 내 이야기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 22px 70px;max-width:684px;font:16px/1.55 system-ui,sans-serif;letter-spacing:-.035em;color:#191919;word-break:keep-all;overflow-wrap:anywhere}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{position:sticky;top:0;background:white;z-index:2;height:72px;border-bottom:1px solid #eee}
+header>a{font:bold 25px Georgia;letter-spacing:-1px}
+a{color:inherit;text-decoration:none}
+nav a{color:#737373;font-size:15px;padding:12px 0}
+nav [aria-current]{font-weight:700;color:#111}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.28;letter-spacing:-.055em;margin:0 0 16px}
+h2{font-size:19px;margin:32px 0 12px}
+main{padding-top:34px}
+p{margin:8px 0 20px;color:#595959}
+small,.back{font-size:14px;color:#666}
+.back{display:inline-block;margin:0 0 26px}
+.box{background:#f5f5f5;border-radius:14px;padding:24px;margin:16px 0}
+.box h2{font-size:23px;margin:10px 0;line-height:1.35}
+button,input,select,summary,.action{font:inherit;letter-spacing:inherit;color:inherit}
+button,summary{cursor:pointer}
+button,.action{border:0;background:#191919;color:white;font-weight:600;border-radius:9px;padding:13px 18px;display:block;text-align:center;width:100%}
+.box .action{display:inline-block;width:auto;font-size:15px;padding:11px 18px}
+.secondary{background:#f3f3f3;color:#222;margin-top:10px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #e5e5e5;gap:15px}
+.item:after{content:'›';font-size:23px;color:#777}
+.item strong,.item small{display:block}
+.item strong{font-size:18px;margin:4px 0}
+.item:hover strong,nav a:hover,.back:hover{text-decoration:underline}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,select{width:100%;background:white;border:1px solid #ccc;border-radius:8px;padding:13px}
+summary{padding:16px 0;font-size:15px}
+details{margin:5px 0 12px}
+details[open]{padding-bottom:16px}
+.note{text-align:center;font-size:13px;color:#666;margin:14px 0}
+article{font-size:18px;line-height:1.9;margin:30px 0}
+article p{color:inherit;margin-bottom:1.3em}
+hr{margin:28px 0;border:0;border-top:1px solid #ddd}
+[role=alert]{font-size:14px;font-weight:600;text-align:center}
+#warning:empty{display:none}
+@media(max-width:420px){.box{padding:19px}nav{gap:13px}header{height:62px}main{padding-top:26px}}
+fieldset{margin:22px 0 0;padding:0;border:0;min-width:0}
+legend{font-weight:650;padding:0}
+fieldset label{font-weight:400;margin:0;padding:11px 0;cursor:pointer}
+input[type=radio]{width:auto;accent-color:#171717}
+#guest+fieldset+.box p{margin:10px 0 0}
+.invitation{display:block;text-align:center;padding:14px 0;color:#515151;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+</style>
+<header><a href="#home">Kurty</a><nav><a href="#home">홈</a><a href="#explore">탐색</a><a href="#library">내 서재</a></nav></header>
+<p id="warning" role="alert"></p>
+<main></main>
+<script src="../stories.js"></script>
+<script>
+const main=document.querySelector('main'),key='kurty.flow.v1'
+const topics=[
+ ['해양 모험','내가 해적왕이 된다면?','오늘 안에 배를 빼앗긴다. 남은 방법은 단 하나, 바다를 막은 함대에 통행세를 받아내는 것.','선장','항해사','여울','세 척의 약속'],
+ ['무협','내가 문파의 마지막 제자라면?','사부가 남긴 마지막 편지. 받는 사람은 우리 문파를 멸한 남자다.','제자','동행인','담','사부의 마지막 밥값'],
+ ['좀비 생존','좀비가 터미널을 덮친다면?','마지막 구조선이 떠나기 10분 전, 분실물 센터에서 아이 여섯을 발견했다.','당직자','동료','솔','분실물 센터에 아이가 여섯']
+]
+let books=[],active=null,timer
+function warn(){document.querySelector('#warning').textContent='저장 공간을 쓸 수 없어 이 탭에서만 이어 읽을 수 있어요.'}
+try{books=JSON.parse(localStorage.getItem(key)||'[]')}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(books))}catch{warn()}}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const link=(url,title,cls='action')=>'<a class="'+cls+'" href="#'+url+'">'+title+'</a>'
+const info=i=>topics[i][0]+' · '+(i?'짧은 미리보기':'1~5화 무료')
+function topic(i){return link('topic/'+i,'<span><small>'+info(i)+'</small><strong>'+topics[i][1]+'</strong><small>'+topics[i][2]+'</small></span>','item')}
+function title(b){return escapeText(b.name)+' '+topics[b.i][3]+'의 이야기'}
+function meta(b){return (b.joined?'초대 참여 · ':'')+topics[b.i][0]+' · '+topics[b.i][4]+' '+escapeText(b.friend)+' ('+b.rel+') · '+(b.i?'미리보기':b.done?'5화 완독':b.ep+'화 읽는 중')}
+function item(b){return link('read/'+b.id,'<span><strong>'+title(b)+'</strong><small>'+meta(b)+'</small></span>','item')}
+function home(){
+ const last=books[0]
+ main.innerHTML=last?
+ '<h1>내 이야기</h1><section class="box"><small>최근에 읽은 이야기</small><h2>'+title(last)+'</h2><p>'+meta(last)+'</p>'+link('read/'+last.id,last.i||last.done?'다시 보기':'이어서 읽기 →')+'</section><h2>다른 이야기 시작하기</h2>'+[0,1,2].map(topic).join(''):
+ '<h1>어떤 이야기의<br>주인공이 되고 싶나요?</h1><section class="box"><small>'+info(0)+'</small><h2>'+topics[0][1]+'</h2><p>'+topics[0][2]+'</p>'+link('topic/0','내 이야기 시작하기 →')+'</section><h2>다른 상황도 상상해 보세요</h2>'+topic(1)+topic(2)
+ main.querySelector('h1').insertAdjacentHTML('afterend',link('receive','초대 코드 입력','back'))
+}
+function library(){
+ main.innerHTML='<h1>내 서재</h1>'+(books.length?'<p>이 브라우저에 저장된 이야기 '+books.length+'편</p>'+topics.map((t,i)=>{
+ const list=books.filter(b=>b.i===i)
+ return list.length?'<h2>'+t[1]+'</h2>'+list.map(item).join('')+link('topic/'+i,'＋ 같은 주제로 새 이야기','action secondary'):''
+ }).join(''):'<p>아직 만든 이야기가 없어요. 주제를 고르고 별명을 입력하면 여기에 저장돼요.</p>'+link('explore','주제 둘러보기'))
+}
+function setup(i){
+ const t=topics[i],previous=books.filter(b=>b.i===i)
+ main.innerHTML=link('home','‹ 홈','back')+'<div><small>'+info(i)+'</small></div><h1>'+t[1]+'</h1><p>'+t[2]+'</p>'+
+ `<form><label for="name">이야기 속 내 별명</label><input id="name" required maxlength="12" pattern=".*\\S.*" placeholder="예) 노을" autocomplete="off">
+ <details><summary>친구와 함께 등장하기 (선택)</summary>
+ <small>친구가 ${t[4]} 역할로 등장해요.</small>
+ <label for="friend">친구 별명</label><input id="friend" maxlength="12" placeholder="비우면 ${t[5]}">
+ <label for="rel">나와의 관계</label><select id="rel"><option>소꿉친구</option><option>라이벌</option><option>생명의 은인</option><option>옛 원수</option></select></details>
+ <button>${i?'내 이야기 미리보기':previous.length?'새 이야기 1화 읽기':'무료로 1화 읽기'}</button>
+ <p class="note">입력한 설정에 맞춘 샘플이 이 브라우저에 저장돼요.</p></form>`+
+ (previous.length?'<h2>이미 만든 이야기</h2>'+previous.map(item).join(''):'')
+ main.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const val=id=>document.getElementById(id).value.trim()
+ const b={i,id:Date.now(),name:val('name'),friend:val('friend')||t[5],rel:val('rel'),ep:1,y:0}
+ books.unshift(b);save()
+ main.innerHTML='<p role="status">이야기를 준비하고 있어요…</p>'
+ timer=setTimeout(()=>location.replace('#read/'+b.id),420)
+ }
+}
+function episode(b){
+ const {name,friend,rel,i,ep}=b
+ if(!i)return story({name,type:'',crew:[{name:friend,relation:rel,type:''}]})[ep-1]
+ const trust={'소꿉친구':'어릴 때부터 둘만 알던 신호였다. 나는 망설이지 않았다.','라이벌':'내가 먼저 겁을 먹으면 평생 놀릴 사람이다. 이를 악물었다.','생명의 은인':'한 번은 저 손 덕분에 살았다. 이번에도 믿기로 했다.','옛 원수':'지난번 저 말을 믿었다가 죽을 뻔했다. 나는 먼저 퇴로를 살폈다.'}[rel]
+ return [topics[i][6],i===1?
+ `“${name}, 그 편지를 열면 사부님이 두 번 죽어.”\n\n나의 ${rel} ${friend}. 산 아래 객점까지 나를 업고 내려온 그 손이 이번에는 칼자루를 쥐었다. 손가락 두 개가 봉서 쪽으로 까딱였다.\n\n${trust}\n\n편지를 등잔에 비췄다. 얇은 종이 안에 든 건 피란민 서른 명이 먹은 밥값을 적은 나무패 반쪽이었다.\n\n문이 열렸다. 사부의 목을 벤 호송대장이 맞은편에 앉더니 나머지 반쪽을 탁자에 내려놓았다.\n\n“밥값 받으러 왔습니다.”`:
+ `“${name}, 문 열어. 나야.”\n\n무전기에서 내 ${rel} ${friend} 목소리가 났다. 유리문에 낀 김 너머로 손가락 두 개가 움직였다.\n\n${trust}\n\n잠금쇠를 반쯤 돌리는데 책상 아래에서 작은 손이 내 소매를 잡았다. 아이가 여섯이었다. 입을 꼭 다문 채 모두 같은 번호표를 들고 있었다.\n\n“아까도 저 사람이 왔어요.”\n\n제일 작은 아이가 손가락을 두 개 폈다.\n\n“그때는 저쪽 문이었는데.”`]
+}
+const relations=['소꿉친구','라이벌','생명의 은인','옛 원수']
+const web=/^https?:$/.test(location.protocol)
+function invitation(code){
+ try{
+  const [version,i,r,encoded,...extra]=code.split(':')
+  const name=decodeURIComponent(encoded).trim()
+  if(extra.length||version!=='K1'||!/^[012]$/.test(i)||!/^[0-3]$/.test(r)||!encoded||!name||name.length>12||/[\x00-\x1f]/.test(name))return
+  return {i:+i,rel:relations[+r],name}
+ }catch{}
+}
+function receive(invalid=false){
+ main.innerHTML=link('home','‹ 홈','back')+'<h1>초대받은 이야기</h1><form><label for="code">친구가 보낸 초대 코드</label><input id="code" autocomplete="off" required placeholder="코드를 붙여 넣어 주세요"><p role="alert">'+(invalid?'초대를 열 수 없어요. 코드를 다시 확인해 주세요.':'')+'</p><button>초대 열기</button></form>'
+ main.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const code=document.getElementById('code').value.trim().split('#join/').pop()
+  if(!invitation(code)){main.querySelector('[role=alert]').textContent='올바른 초대 코드인지 확인해 주세요.';return}
+  location.hash='join/'+code
+ }
+}
+function invite(b){
+ const code=['K1',b.i,relations.indexOf(b.rel),encodeURIComponent(b.asFriend?b.friend:b.name)].join(':')
+ const url=location.href.split('#')[0]+'#join/'+code
+ const subject=web?'초대 링크':'초대 코드'
+ const t=topics[b.i]
+ main.innerHTML=link('read/'+b.id,'‹ 이야기로 돌아가기','back')+
+ `<h1>친구 초대하기</h1>
+ <section class="box"><small>${t[1]}</small><h2>${escapeText(b.asFriend?b.friend:b.name)} 님과 함께할래요?</h2>
+ <p>둘의 관계는 ${b.rel}. 친구가 직접 별명을 짓고 역할을 선택해요.</p></section>
+ <p>${subject}에 내 별명, 주제, 관계가 포함돼요. 기존 동료의 별명과 읽던 기록은 공유되지 않아요.</p>
+ <button id="copy">${subject} 복사</button><p id="status" role="status" class="note"></p>
+ <input aria-label="${subject}" id="manual" readonly hidden>
+ ${link('join/'+code,'친구 화면 미리보기','action secondary')}
+ <p class="note">${web?'링크를 받은 사람은 누구나 참여할 수 있어요.':'친구도 이 HTML 파일을 열고 홈에서 ‘초대 코드 입력’을 선택하면 돼요.'}</p>`
+ const manual=document.getElementById('manual')
+ manual.value=web?url:code
+ document.getElementById('copy').onclick=async()=>{
+  const status=document.getElementById('status')
+  try{await navigator.clipboard.writeText(manual.value);status.textContent=subject+'를 복사했어요. 친구에게 보내 주세요.'}
+  catch{manual.hidden=false;manual.select();status.textContent='아래 내용을 직접 복사해 주세요.'}
+ }
+ if(web&&navigator.share){
+  const share=document.createElement('button')
+  share.textContent='친구에게 보내기'
+  document.getElementById('copy').className='secondary'
+  document.getElementById('copy').before(share)
+  share.onclick=async()=>{try{await navigator.share({title:t[1],text:(b.asFriend?b.friend:b.name)+' 님과 함께 이야기 속에 등장해 보세요.',url})}catch(e){if(e.name!=='AbortError')document.getElementById('status').textContent='링크를 복사해서 공유해 주세요.'}}
+ }
+}
+function join(code){
+ const data=invitation(code)
+ if(!data)return receive(true)
+ const {i,rel,name}=data,t=topics[i],host=escapeText(name)
+ main.innerHTML=`<small>${info(i)} · 친구 초대</small><h1>${host} 님이 초대했어요</h1>
+ <p>${t[1]}</p><form><label for="guest">내 별명</label>
+ <input id="guest" maxlength="12" autocomplete="off" required pattern=".*\\S.*" placeholder="예) 민준">
+ <fieldset><legend>어떤 역할로 참여할까요?</legend>
+ <label><input type="radio" name="role" value="friend" checked> ${host} 님의 ${t[4]}로 등장하기</label>
+ <label><input type="radio" name="role" value="lead"> 내가 ${t[3]}이 되기</label></fieldset>
+ <section class="box"><small id="cast"></small><p id="line"></p></section>
+ <button>우리 이야기 읽기</button>
+ <p class="note">내 서재에 별도 작품으로 저장돼요.<br>${host} 님의 원본은 그대로 유지돼요.</p></form>`
+ const form=main.querySelector('form')
+ function preview(){
+  const guest=document.getElementById('guest').value.trim()||'나'
+  const lead=form.elements.role.value==='lead'
+  const b={i,ep:1,y:0,name:lead?guest:name,friend:lead?name:guest,rel,joined:true}
+  document.getElementById('cast').textContent=t[3]+' '+b.name+' · '+t[4]+' '+b.friend+' · '+rel
+  document.getElementById('line').textContent=episode(b)[1].split('\n')[0]
+  return b
+ }
+ preview()
+ form.oninput=preview
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const b=preview()
+  b.id=Date.now()
+  b.asFriend=form.elements.role.value==='friend'
+  books.unshift(b);save()
+  location.replace('#read/'+b.id)
+ }
+}
+
+function remember(){if(active){active.y=scrollY;save()}}
+function reader(b){
+ books=[b,...books.filter(x=>x!==b)]
+ const [heading,body]=episode(b)
+ main.innerHTML='<div class="line">'+link('library','‹ 내 서재','back')+link('invite/'+b.id,'친구 초대하기','back')+'</div><small>'+title(b)+' · '+(b.i?'미리보기':b.ep+'화 / 5화')+'</small><h1>'+heading+'</h1>'+(b.joined?'<p>내 역할 · '+topics[b.i][b.asFriend?4:3]+' '+escapeText(b.asFriend?b.friend:b.name)+'</p>':'')+'<article>'+body.split('\n\n').map(p=>'<p>'+escapeText(p)+'</p>').join('')+'</article><hr><section id="end"></section>'
+ const end=document.getElementById('end')
+ function ending(){
+ end.innerHTML=(b.i?'<p>미리보기는 여기까지예요.</p>':b.ep<5?'<button id="next">'+(b.ep+1)+'화 읽기 →</button>':'<h2>'+(b.requested?'6화 요청을 기록했어요.':'6화는 아직 준비 중이에요.')+'</h2><p>체험용 요청은 이 브라우저에만 저장돼요.</p>'+(b.requested?'':'<button id="request">6화 요청하기</button>'))+
+ (!b.i&&b.ep>1?'<button class="secondary" id="prev">이전 화</button>':'')+link('invite/'+b.id,'친구 초대하기','action secondary')+link('library','내 서재','invitation')
+ for(const [id,d] of [['next',1],['prev',-1]]){const button=document.getElementById(id);if(button)button.onclick=()=>{b.ep+=d;b.y=0;reader(b)}}
+ if(document.getElementById('request'))document.getElementById('request').onclick=()=>{b.requested=true;b.done=true;save();ending()}
+ }
+ ending();active=b;scrollTo(0,b.i?0:b.y);save()
+}
+function render(){
+ clearTimeout(timer);remember();active=null;scrollTo(0,0)
+ const [page,id]=location.hash.slice(1).split('/')
+ document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(page||'home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+ if(page==='invite'&&books.some(b=>b.id===+id))invite(books.find(b=>b.id===+id))
+ else if(page==='join')join(location.hash.slice(6))
+ else if(page==='receive')receive()
+ else if(page==='library')library()
+ else if(page==='explore')main.innerHTML='<h1>주제 탐색</h1>'+[0,1,2].map(topic).join('')
+ else if(page==='topic'&&topics[+id])setup(+id)
+ else if(page==='read'&&books.some(b=>b.id===+id))reader(books.find(b=>b.id===+id))
+ else home()
+}
+history.scrollRestoration='manual'
+window.addEventListener('hashchange',render)
+window.addEventListener('pagehide',remember)
+window.addEventListener('scroll',()=>{if(active){if(!active.i&&active.ep===5&&innerHeight+scrollY>=document.documentElement.scrollHeight-5)active.done=true;remember()}},{passive:true})
+render()
+</script></html>

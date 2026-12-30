@@ -1,0 +1,88 @@
+*{box-sizing:border-box}
+:root{--gold:#ffcb72;--muted:#afbdcb;--ink:#081624;--line:#ffffff29;color-scheme:dark}
+body{margin:0;background:var(--ink);color:#fff8ed;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;background:none;border:0;padding:0}
+button:hover{filter:brightness(1.12);color:var(--gold)}
+button:disabled{opacity:.7;cursor:wait}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:absolute;top:0;width:100%;padding:22px 6vw;display:flex;justify-content:space-between;align-items:center;z-index:1}
+#home{font:bold 24px Georgia,serif;letter-spacing:.075em;color:#fff6df}
+#home svg{color:var(--gold);width:35px;height:35px}
+#guide{font-size:14px;background:#06132188;border:1px solid var(--line);border-radius:30px;padding:0 16px;min-height:39px;backdrop-filter:blur(10px)}
+#guide svg{width:17px}
+body:not(.reading)::before{content:"";position:fixed;background-repeat:no-repeat;inset:0;background:linear-gradient(90deg,#061422 1%,#061422ed 17%,#061422bf 32%,transparent 64%),linear-gradient(#03112038,transparent 22%,transparent 68%,#04111eda),url(voyage.png) center center/cover;z-index:-1}
+main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:110px 0 56px;margin-left:10vw;width:min(420px,39vw)}
+h1,h2,p{margin:0}
+h1{font:900 clamp(50px,5vw,80px)/1.16 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.065em;text-shadow:0 3px 24px #00102166}
+em{font-style:normal;color:var(--gold)}
+.kicker{font-size:14px;letter-spacing:.025em;display:flex;align-items:center;gap:9px;color:var(--gold);margin-bottom:16px;font-weight:650}
+.kicker:before{content:"";width:26px;height:1px;background:currentColor}
+.sub{font-size:19px;color:#e1e7ee;margin:16px 0 36px}
+label,.label{display:block;font-weight:650;font-size:15px}
+.field{position:relative;margin-top:9px}
+.field svg{position:absolute;left:17px;top:18px;color:#bccbd8}
+input,select{width:100%;background:#172838f5;border:1px solid #ffffff42;border-radius:12px;padding:0 14px;height:49px;min-width:0;margin-top:6px;font-weight:400;font-size:16px}
+input::placeholder{color:#96a6b7}
+#captain{height:56px;padding:0 58px 0 48px;margin:0}
+.counter{position:absolute;right:16px;top:18px;font-size:13px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2:focus{outline:none}
+#toggle{width:100%;font-size:15px;min-height:60px;color:#d9e4ef}
+#toggle span{margin-right:auto}
+small{font-size:13px;color:var(--muted);font-weight:400}
+[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#extra{padding:18px;background:#0e2031f5;border-radius:14px;margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row label{flex:1;min-width:0}
+.friend{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.friend input,.friend select{margin-bottom:10px}
+.friend button,#reset{color:var(--muted);font-size:14px}
+#add{border:1px dashed #ffffff50;border-radius:10px;width:100%;margin:15px 0 8px;color:var(--gold)}
+[hidden]{display:none!important}
+.primary{width:100%;background:linear-gradient(110deg,#ffda8e,#ffb956);border-radius:13px;color:#231a10;font-weight:750;font-size:18px;min-height:58px;box-shadow:0 5px 24px #ffae4021;margin-top:9px;gap:13px}
+.primary:hover{color:#231a10}
+.primary:active{transform:translateY(1px)}
+.primary svg{stroke-width:2.2}
+.hint{font-size:13px;color:var(--muted);margin:16px 0 0;display:flex;justify-content:center;gap:5px;align-items:center}
+.hint svg{width:16px}
+.error{color:#ffad99;font-size:14px;margin-top:7px}
+dialog{width:min(90%,400px);background:#102335;border:1px solid var(--line);border-radius:22px;padding:25px;color:inherit}
+dialog::backdrop{background:#010912ba;backdrop-filter:blur(5px)}
+dialog p,.resume p{margin:16px 0;color:#c4cfda}
+#reset,.again{margin:8px auto 0}
+#notice:not(:empty){position:fixed;bottom:12px;left:5%;right:5%;margin:auto;max-width:430px;text-align:center;background:#314455;padding:12px;border-radius:12px;z-index:5}
+.resume h2{font-size:32px;line-height:1.35}
+.spin{width:54px;height:54px;color:var(--gold);animation:turn 5s linear infinite;margin-bottom:20px}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.reading header{position:sticky;background:#081624f5;top:0;padding:8px max(20px,calc(50% - 300px));border-bottom:1px solid var(--line)}
+.reading #home{font-size:19px}
+.reading #home svg{width:28px}
+.reading main{width:min(100% - 40px,600px);padding:44px 0 76px;margin:auto}
+.reading h2{font-size:30px;line-height:1.32;margin:0 0 34px}
+article{font-size:18px;line-height:1.85;color:#e2e5e8;letter-spacing:-.02em}
+article p{margin:0 0 1.3em}
+.end{display:flex;align-items:center;gap:16px;color:var(--gold);font-size:14px;margin:36px 0}
+.end:before,.end:after{content:"";height:1px;flex:1;background:var(--line)}
+footer{text-align:center}
+footer p{color:var(--muted);margin:8px 0 20px;font-size:15px}
+footer h3{font-size:21px;margin:0}
+.reading nav{display:flex;justify-content:center;gap:24px;margin-top:16px;color:#bfccd9}
+progress{position:fixed;top:62px;height:2px;width:100%;left:0;appearance:none;border:0}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--gold)}
+@media(max-width:800px){
+body:not(.reading)::before{position:absolute;height:min(113vw,530px);background:linear-gradient(0deg,var(--ink) 0%,#081624cf 14%,transparent 48%,#04142555 100%),linear-gradient(90deg,#031422cf,#06142187 44%,transparent 73%),url(voyage.png) 66% 50%/cover}
+header{padding:12px 5.5vw}
+#home{font-size:20px;gap:6px}
+#home svg{width:29px;height:29px}
+#guide{font-size:13px;min-height:36px;padding:0 12px;gap:6px}
+main{width:min(89%,480px);margin:auto;padding:clamp(117px,min(48vw,24svh),238px) 0 32px;justify-content:start}
+h1{font-size:clamp(37px,10.4vw,55px);line-height:1.18}
+.sub{font-size:16px;margin:12px 0 clamp(30px,6svh,54px)}
+.kicker{font-size:13px;margin-bottom:11px}
+.resume{margin-top:90px;text-shadow:0 2px 12px #000}
+.reading main{padding-top:31px}
+.reading h2{font-size:27px}
+}
